@@ -276,7 +276,7 @@ footer a { text-decoration: none; }
       </div>
       <form id="form" novalidate>
         <div class="field"><label for="name" data-i="fName">Full name</label><input id="name" autocomplete="name" maxlength="120" required aria-describedby="nameErr"><small class="err" id="nameErr" hidden></small></div>
-        <div class="field"><label for="phone" data-i="fPhone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" maxlength="20" required aria-describedby="phoneErr"><small class="err" id="phoneErr" hidden></small></div>
+        <div class="field"><label for="phone" data-i="fPhone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" maxlength="32" required aria-describedby="phoneErr"><small class="err" id="phoneErr" hidden></small></div>
         <div class="field"><label for="email" data-i="fEmail">Email (optional)</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" dir="ltr" aria-describedby="emailErr"><small class="err" id="emailErr" hidden></small></div>
         <div class="field"><label for="district" data-i="fDistrict">District (optional)</label><input id="district" autocomplete="address-level3" maxlength="80"></div>
         <div class="field"><label for="ptype" data-i="fType">Property type</label>
@@ -423,10 +423,11 @@ footer a { text-decoration: none; }
     if (!key) { el.hidden = true; el.textContent = ""; delete el.dataset.i; return; }
     el.dataset.i = key; el.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; el.hidden = false;
   };
-  // Phone as people type it: Arabic digits, spaces, bidi marks from a paste, 00966 / +966 0 5..., landlines, foreign numbers.
-  // The platform takes any +?7-15 digits; this keeps Saudi mobiles strict and lets other real numbers through.
-  const cleanPhone = v => latin(v).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\s\-().]/g, "").replace(/^00/, "+").replace(/^(\+?966)0/, "$1");
-  const phoneOk = v => /^(\+?966|0)?5\d{8}$/.test(v) || /^0\d{8,9}$/.test(v) || /^\+\d{7,15}$/.test(v);
+  // Phone as people type it: Arabic digits, spaces, direction marks from a paste, 00966 / +966 (0) 5..., landlines,
+  // foreign numbers. Saudi numbers must have their full length (mobile 05X XXX XXXX, landline 01X XXX XXXX); other
+  // countries need a leading + (or 00). The platform takes any +?7-15 digits, so everything accepted here reaches it.
+  const cleanPhone = v => latin(v).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\s\-().]/g, "").replace(/^00/, "+").replace(/^(\+?966)0/, "$1");
+  const phoneOk = v => /^(\+?966|0)?5\d{8}$/.test(v) || /^(\+?966|0)1\d{8}$/.test(v) || (/^\+\d{7,15}$/.test(v) && !v.startsWith("+966"));
   // The same email rule as the platform (zod's z.email()); the browser's own check accepts "name@gmail".
   const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
   let sending = false;
@@ -457,7 +458,7 @@ footer a { text-decoration: none; }
     let failKey = null;
     try {
       const r = await fetch(ENDPOINT, { method: "POST", mode: "cors", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
-      if (r.ok) { form.reset(); done.hidden = false; }
+      if (r.status === 200) { form.reset(); done.hidden = false; }
       else failKey = r.status === 429 ? "fBusy" : r.status === 400 ? "fCheck" : "fFail";
     } catch (err) {
       failKey = "fFail";

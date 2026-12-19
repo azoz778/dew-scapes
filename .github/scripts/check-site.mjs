@@ -25,6 +25,9 @@ for (const page of ['index.html', 'presentation/index.html']) {
   const ar = code.slice(arStart, code.indexOf('\n  };', arStart))
   const keys = new Set([...html.matchAll(/data-i="([^"]+)"/g)].map((m) => m[1]))
   for (const k of keys) if (!new RegExp(`[\\s{,]${k}\\s*:`).test(ar)) fail(`${page}: data-i key "${k}" has no Arabic string`)
+  // Messages the script sets at run time (const EN = { ... } on one line) need an Arabic string too.
+  const en = code.match(/const EN = \{(.*)\};/)
+  if (en) for (const m of en[1].matchAll(/(?:^|,)\s*(\w+)\s*:/g)) if (!new RegExp(`[\\s{,]${m[1]}\\s*:`).test(ar)) fail(`${page}: message key "${m[1]}" has no Arabic string`)
 }
 
 // The form's rules, taken from index.html itself.
@@ -35,8 +38,8 @@ vm.runInNewContext(pick('latin') + pick('cleanPhone') + pick('phoneOk') + pick('
 const { cleanPhone, phoneOk, EMAIL } = ctx.r
 const platformPhone = (v) => /^\+?\d{7,15}$/.test(v)
 const phones = {
-  accept: ['0501234567', '050 123 4567', '٠٥٠١٢٣٤٥٦٧', '۰۵۰۱۲۳۴۵۶۷', '+966501234567', '966501234567', '00966 50 123 4567', '+966 050 123 4567', '‎+966 50 123 4567‏', '012 654 3210', '+44 7911 123456', '+1 (415) 555-2671', '0041791234567'],
-  refuse: ['', '12345', '050123', '05012345678901234', 'abc', '+9665012345678901', '971501234567']
+  accept: ['0501234567', '050 123 4567', '00966 (0) 50 123 4567', '\u061c0501234567', '+966 12 654 3210', '٠٥٠١٢٣٤٥٦٧', '۰۵۰۱۲۳۴۵۶۷', '+966501234567', '966501234567', '00966 50 123 4567', '+966 050 123 4567', '‎+966 50 123 4567‏', '012 654 3210', '+44 7911 123456', '+1 (415) 555-2671', '0041791234567'],
+  refuse: ['', '12345', '050123', '050123456', '+96650123456', '05012345678', '012654321', '+9661265432', '05012345678901234', 'abc', '+9665012345678901', '971501234567']
 }
 for (const p of phones.accept) { const c = cleanPhone(p); if (!phoneOk(c)) fail(`phone should be accepted: ${JSON.stringify(p)}`); if (!platformPhone(c)) fail(`phone sent but the platform refuses it: ${JSON.stringify(p)} -> ${c}`) }
 for (const p of phones.refuse) if (phoneOk(cleanPhone(p))) fail(`phone should be refused: ${JSON.stringify(p)}`)
