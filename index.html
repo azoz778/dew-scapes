@@ -383,11 +383,12 @@ footer a { text-decoration: none; }
     cb1: "مكالمة هاتفية", cb2: "واتساب", cb3: "البريد الإلكتروني",
     fTelL: "الهاتف", fWaL: "واتساب", fMailL: "البريد الإلكتروني", fTbc: "سيُضاف لاحقًا",
     fSending: "جارٍ الإرسال…", fFail: "عذرًا، لم يُرسل طلبك. حاول مرة أخرى بعد دقيقة.",
-    fBusy: "وصلتنا طلبات كثيرة من هذا الاتصال. حاول مرة أخرى لاحقًا، أو تواصل معنا هاتفيًا.",
+    fBusy: "تصلنا طلبات كثيرة الآن. حاول مرة أخرى لاحقًا، أو تواصل معنا هاتفيًا.",
+    fBadName: "اكتب الاسم دون الرموز : أو % أو _ أو \\.",
     fBadEmail: "أدخل بريدًا إلكترونيًا صحيحًا، أو اختر طريقة تواصل أخرى.",
     foot: "© ٢٠٢٦ ديو دروبس · جدة – حي الشاطئ"
   };
-  const EN = { fSending: "Sending…", fBusy: "We have received many requests from this connection. Please try again later, or call us.", fBadEmail: "Enter a valid email, or choose another way to contact you." };
+  const EN = { fSending: "Sending…", fBusy: "We are receiving many requests right now. Please try again later, or call us.", fBadName: "Please write the name without the characters : % _ or \\.", fBadEmail: "Enter a valid email, or choose another way to contact you." };
   document.querySelectorAll("[data-i]").forEach(el => { if (!(el.dataset.i in EN)) EN[el.dataset.i] = el.hasAttribute("data-html") ? el.innerHTML : el.textContent; });
   const btn = document.getElementById("lang");
   function setLang(l) {
@@ -417,10 +418,13 @@ footer a { text-decoration: none; }
     const n = document.getElementById("name"), p = document.getElementById("phone"), m = document.getElementById("email");
     const by = document.getElementById("contactBy").value;
     const phone = latin(p.value).replace(/[\s\-().]/g, "");
-    const okName = n.value.trim().length >= 2, okPhone = /^(\+?966|0)?5\d{8}$/.test(phone);
+    // The platform refuses : % _ and \ in a name (its lead timeline finds a lead's lines by "<name>: ").
+    const nameChars = !/[%_\\:]/.test(n.value);
+    const okName = n.value.trim().length >= 2 && nameChars, okPhone = /^(\+?966|0)?5\d{8}$/.test(phone);
     const email = m.value.trim(), okEmail = email ? m.checkValidity() : by !== "email";
     n.setAttribute("aria-invalid", String(!okName)); p.setAttribute("aria-invalid", String(!okPhone)); m.setAttribute("aria-invalid", String(!okEmail));
     done.hidden = true; fail.hidden = true;
+    if (!nameChars) { showFail("fBadName"); return n.focus(); }
     if (!okName) return n.focus(); if (!okPhone) return p.focus();
     if (!okEmail) { showFail("fBadEmail"); return m.focus(); }
     const notes = document.getElementById("notes").value.trim();
