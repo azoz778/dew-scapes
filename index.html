@@ -123,6 +123,8 @@ textarea { min-height: 110px; resize: vertical; }
 .submit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .note { font-size: 13px; color: rgba(255,255,255,0.6); }
 .done { grid-column: 1 / -1; background: rgba(221,194,145,0.16); border: 1px solid rgba(221,194,145,0.5); padding: 16px 18px; }
+.err { font-size: 13px; color: #f6b8a8; }
+.field [aria-invalid="true"] { border-color: rgba(240,150,130,0.95); }
 .fail { grid-column: 1 / -1; background: rgba(214,104,84,0.16); border: 1px solid rgba(240,150,130,0.6); padding: 16px 18px; }
 .btn[disabled] { opacity: 0.65; cursor: progress; }
 .tbc { color: var(--gold-l); }
@@ -273,9 +275,9 @@ footer a { text-decoration: none; }
         </dl>
       </div>
       <form id="form" novalidate>
-        <div class="field"><label for="name" data-i="fName">Full name</label><input id="name" autocomplete="name" maxlength="120" required></div>
-        <div class="field"><label for="phone" data-i="fPhone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" maxlength="20" required></div>
-        <div class="field"><label for="email" data-i="fEmail">Email (optional)</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" dir="ltr"></div>
+        <div class="field"><label for="name" data-i="fName">Full name</label><input id="name" autocomplete="name" maxlength="120" required aria-describedby="nameErr"><small class="err" id="nameErr" hidden></small></div>
+        <div class="field"><label for="phone" data-i="fPhone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" maxlength="20" required aria-describedby="phoneErr"><small class="err" id="phoneErr" hidden></small></div>
+        <div class="field"><label for="email" data-i="fEmail">Email (optional)</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" dir="ltr" aria-describedby="emailErr"><small class="err" id="emailErr" hidden></small></div>
         <div class="field"><label for="district" data-i="fDistrict">District (optional)</label><input id="district" autocomplete="address-level3" maxlength="80"></div>
         <div class="field"><label for="ptype" data-i="fType">Property type</label>
           <select id="ptype"><option data-i="pt1">Private residence</option><option data-i="pt2">Corporate or commercial property</option><option data-i="pt3">Hotel or resort</option></select></div>
@@ -284,10 +286,10 @@ footer a { text-decoration: none; }
         <div class="field full"><label for="contactBy" data-i="fContact">How should we contact you?</label>
           <select id="contactBy"><option value="phone" data-i="cb1">Phone call</option><option value="whatsapp" data-i="cb2">WhatsApp</option><option value="email" data-i="cb3">Email</option></select></div>
         <div class="field full"><label for="notes" data-i="fNotes">Tell us about your landscape (optional)</label><textarea id="notes" maxlength="1200"></textarea></div>
-        <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="hp" aria-hidden="true"><input id="hpf" name="hpf" tabindex="-1" autocomplete="off"></div>
         <div class="submit"><button class="btn" type="submit" id="send" data-i="fSubmit">Send request</button><span class="note" data-i="fNote">We use your details only to answer this request.</span></div>
         <div class="done" id="done" hidden role="status" tabindex="-1" data-i="fDone">Thank you. Your request has reached the Dew Drops team; we will contact you soon.</div>
-        <div class="fail" id="fail" hidden role="alert" data-i="fFail">Sorry, your request did not send. Please try again in a minute.</div>
+        <div class="fail" id="fail" hidden role="alert" tabindex="-1" data-i="fFail">Sorry, your request did not send. Please try again in a minute.</div>
       </form>
     </div>
   </section>
@@ -383,12 +385,15 @@ footer a { text-decoration: none; }
     cb1: "مكالمة هاتفية", cb2: "واتساب", cb3: "البريد الإلكتروني",
     fTelL: "الهاتف", fWaL: "واتساب", fMailL: "البريد الإلكتروني", fTbc: "سيُضاف لاحقًا",
     fSending: "جارٍ الإرسال…", fFail: "عذرًا، لم يُرسل طلبك. حاول مرة أخرى بعد دقيقة.",
-    fBusy: "تصلنا طلبات كثيرة الآن. حاول مرة أخرى لاحقًا، أو تواصل معنا هاتفيًا.",
+    fBusy: "تصلنا طلبات كثيرة الآن. حاول مرة أخرى بعد قليل.",
+    fCheck: "تحقّق من بياناتك ثم أرسل الطلب مرة أخرى.",
+    fShortName: "اكتب اسمك الكامل.",
+    fBadPhone: "أدخل رقم جوال صحيحًا مثل 05X XXX XXXX، أو رقمًا دوليًا يبدأ بـ +.",
     fBadName: "اكتب الاسم دون الرموز : أو % أو _ أو \\.",
     fBadEmail: "أدخل بريدًا إلكترونيًا صحيحًا، أو اختر طريقة تواصل أخرى.",
     foot: "© ٢٠٢٦ ديو دروبس · جدة – حي الشاطئ"
   };
-  const EN = { fSending: "Sending…", fBusy: "We are receiving many requests right now. Please try again later, or call us.", fBadName: "Please write the name without the characters : % _ or \\.", fBadEmail: "Enter a valid email, or choose another way to contact you." };
+  const EN = { fSending: "Sending…", fBusy: "We are receiving many requests right now. Please try again a little later.", fCheck: "Please check your details and send the request again.", fShortName: "Please write your full name.", fBadPhone: "Enter a valid mobile number such as 05X XXX XXXX, or an international number starting with +.", fBadName: "Please write the name without the characters : % _ or \\.", fBadEmail: "Enter a valid email, or choose another way to contact you." };
   document.querySelectorAll("[data-i]").forEach(el => { if (!(el.dataset.i in EN)) EN[el.dataset.i] = el.hasAttribute("data-html") ? el.innerHTML : el.textContent; });
   const btn = document.getElementById("lang");
   function setLang(l) {
@@ -411,40 +416,55 @@ footer a { text-decoration: none; }
   const latin = v => v.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0));
   const english = sel => { const o = document.getElementById(sel).selectedOptions[0]; return o ? EN[o.dataset.i] || o.textContent : ""; };
   const showFail = key => { fail.dataset.i = key; fail.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; fail.hidden = false; };
+  // Each field shows its own message under it (the data-i key lets the language button translate it).
+  const fieldErr = (input, key) => {
+    const el = document.getElementById(input.id + "Err");
+    input.setAttribute("aria-invalid", String(!!key));
+    if (!key) { el.hidden = true; el.textContent = ""; delete el.dataset.i; return; }
+    el.dataset.i = key; el.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; el.hidden = false;
+  };
+  // Phone as people type it: Arabic digits, spaces, bidi marks from a paste, 00966 / +966 0 5..., landlines, foreign numbers.
+  // The platform takes any +?7-15 digits; this keeps Saudi mobiles strict and lets other real numbers through.
+  const cleanPhone = v => latin(v).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\s\-().]/g, "").replace(/^00/, "+").replace(/^(\+?966)0/, "$1");
+  const phoneOk = v => /^(\+?966|0)?5\d{8}$/.test(v) || /^0\d{8,9}$/.test(v) || /^\+\d{7,15}$/.test(v);
+  // The same email rule as the platform (zod's z.email()); the browser's own check accepts "name@gmail".
+  const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
   let sending = false;
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (sending) return;
     const n = document.getElementById("name"), p = document.getElementById("phone"), m = document.getElementById("email");
     const by = document.getElementById("contactBy").value;
-    const phone = latin(p.value).replace(/[\s\-().]/g, "");
+    const phone = cleanPhone(p.value), email = m.value.trim(), name = n.value.trim();
     // The platform refuses : % _ and \ in a name (its lead timeline finds a lead's lines by "<name>: ").
-    const nameChars = !/[%_\\:]/.test(n.value);
-    const okName = n.value.trim().length >= 2 && nameChars, okPhone = /^(\+?966|0)?5\d{8}$/.test(phone);
-    const email = m.value.trim(), okEmail = email ? m.checkValidity() : by !== "email";
-    n.setAttribute("aria-invalid", String(!okName)); p.setAttribute("aria-invalid", String(!okPhone)); m.setAttribute("aria-invalid", String(!okEmail));
+    const nameKey = /[%_\\:]/.test(name) ? "fBadName" : name.length < 2 ? "fShortName" : null;
+    const phoneKey = phoneOk(phone) ? null : "fBadPhone";
+    const emailKey = email ? (EMAIL.test(email) ? null : "fBadEmail") : by === "email" ? "fBadEmail" : null;
+    fieldErr(n, nameKey); fieldErr(p, phoneKey); fieldErr(m, emailKey);
     done.hidden = true; fail.hidden = true;
-    if (!nameChars) { showFail("fBadName"); return n.focus(); }
-    if (!okName) return n.focus(); if (!okPhone) return p.focus();
-    if (!okEmail) { showFail("fBadEmail"); return m.focus(); }
+    const first = nameKey ? n : phoneKey ? p : emailKey ? m : null;
+    if (first) { first.focus(); first.scrollIntoView({ block: "center" }); return; }
     const notes = document.getElementById("notes").value.trim();
     const body = {
-      name: n.value.trim(), phone, email: email || null, district: document.getElementById("district").value.trim() || null,
+      name, phone, email: email || null, district: document.getElementById("district").value.trim() || null,
       preferred_contact: by, unit: "landscape",
       message: [`Property type: ${english("ptype")}`, `Service: ${english("service")}`, notes].filter(Boolean).join("\n"),
-      website: document.getElementById("website").value
+      website: document.getElementById("hpf").value
     };
-    const d = document.documentElement.lang === "ar" ? AR : EN;
-    sending = true; send.disabled = true; send.textContent = d.fSending;
+    const label = key => { send.dataset.i = key; send.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; };
+    sending = true; send.disabled = true; label("fSending");
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
+    let failKey = null;
     try {
-      const r = await fetch(ENDPOINT, { method: "POST", mode: "cors", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (r.ok) { form.reset(); done.hidden = false; done.focus(); }
-      else showFail(r.status === 429 ? "fBusy" : "fFail");
+      const r = await fetch(ENDPOINT, { method: "POST", mode: "cors", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
+      if (r.ok) { form.reset(); done.hidden = false; }
+      else failKey = r.status === 429 ? "fBusy" : r.status === 400 ? "fCheck" : "fFail";
     } catch (err) {
-      showFail("fFail");
+      failKey = "fFail";
     } finally {
-      sending = false; send.disabled = false; send.textContent = (document.documentElement.lang === "ar" ? AR : EN).fSubmit;
+      clearTimeout(timer); sending = false; send.disabled = false; label("fSubmit");
     }
+    if (failKey) { showFail(failKey); fail.focus(); } else done.focus();
   });
 
   resize(); update();
