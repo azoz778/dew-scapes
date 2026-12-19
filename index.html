@@ -123,6 +123,13 @@ textarea { min-height: 110px; resize: vertical; }
 .submit { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .note { font-size: 13px; color: rgba(255,255,255,0.6); }
 .done { grid-column: 1 / -1; background: rgba(221,194,145,0.16); border: 1px solid rgba(221,194,145,0.5); padding: 16px 18px; }
+.err { font-size: 13px; color: #f6b8a8; }
+.field [aria-invalid="true"] { border-color: rgba(240,150,130,0.95); }
+.fail { grid-column: 1 / -1; background: rgba(214,104,84,0.16); border: 1px solid rgba(240,150,130,0.6); padding: 16px 18px; }
+.btn[disabled] { opacity: 0.65; cursor: progress; }
+.tbc { color: var(--gold-l); }
+/* the honeypot: off screen for people, still in the form for bots */
+.hp { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 footer { background: var(--deep); color: rgba(255,255,255,0.75); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: center; padding-block: 44px; }
@@ -261,18 +268,28 @@ footer a { text-decoration: none; }
         <dl>
           <div><dt data-i="fLocL">Location</dt><dd data-i="fLocV">Jeddah – Al Shatee District</dd></div>
           <div><dt data-i="fForL">We care for</dt><dd data-i="fForV">Private residences, corporate properties, hotels and resorts</dd></div>
+          <!-- PLACEHOLDER: phone, WhatsApp and email come from the owner; never invent them. Replace each dd with the real value. -->
+          <div><dt data-i="fTelL">Phone</dt><dd class="tbc" data-placeholder="phone" data-i="fTbc">To be confirmed</dd></div>
+          <div><dt data-i="fWaL">WhatsApp</dt><dd class="tbc" data-placeholder="whatsapp" data-i="fTbc">To be confirmed</dd></div>
+          <div><dt data-i="fMailL">Email</dt><dd class="tbc" data-placeholder="email" data-i="fTbc">To be confirmed</dd></div>
         </dl>
       </div>
       <form id="form" novalidate>
-        <div class="field"><label for="name" data-i="fName">Full name</label><input id="name" autocomplete="name" required></div>
-        <div class="field"><label for="phone" data-i="fPhone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" required></div>
+        <div class="field"><label for="name" data-i="fName">Full name</label><input id="name" autocomplete="name" maxlength="120" required aria-describedby="nameErr"><small class="err" id="nameErr" hidden></small></div>
+        <div class="field"><label for="phone" data-i="fPhone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" maxlength="32" required aria-describedby="phoneErr"><small class="err" id="phoneErr" hidden></small></div>
+        <div class="field"><label for="email" data-i="fEmail">Email (optional)</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" dir="ltr" aria-describedby="emailErr"><small class="err" id="emailErr" hidden></small></div>
+        <div class="field"><label for="district" data-i="fDistrict">District (optional)</label><input id="district" autocomplete="address-level3" maxlength="80"></div>
         <div class="field"><label for="ptype" data-i="fType">Property type</label>
           <select id="ptype"><option data-i="pt1">Private residence</option><option data-i="pt2">Corporate or commercial property</option><option data-i="pt3">Hotel or resort</option></select></div>
         <div class="field"><label for="service" data-i="fService">Service</label>
           <select id="service"><option data-i="v1t">Landscape maintenance</option><option data-i="v2t">Horticultural &amp; botanical care</option><option data-i="v3t">Irrigation &amp; water management</option><option data-i="v4t">Design &amp; implementation</option><option data-i="v5t">Landscape enhancement</option><option data-i="v6t">Seasonal care</option></select></div>
-        <div class="field full"><label for="notes" data-i="fNotes">Tell us about your landscape (optional)</label><textarea id="notes"></textarea></div>
-        <div class="submit"><button class="btn" type="submit" data-i="fSubmit">Send request</button><span class="note" data-i="fNote">Preview: this form does not send yet.</span></div>
-        <div class="done" id="done" hidden role="status" data-i="fDone">Thank you. In the live site your request goes straight to the Dew Drops team.</div>
+        <div class="field full"><label for="contactBy" data-i="fContact">How should we contact you?</label>
+          <select id="contactBy"><option value="phone" data-i="cb1">Phone call</option><option value="whatsapp" data-i="cb2">WhatsApp</option><option value="email" data-i="cb3">Email</option></select></div>
+        <div class="field full"><label for="notes" data-i="fNotes">Tell us about your landscape (optional)</label><textarea id="notes" maxlength="1200"></textarea></div>
+        <div class="hp" aria-hidden="true"><input id="hpf" name="hpf" tabindex="-1" autocomplete="off"></div>
+        <div class="submit"><button class="btn" type="submit" id="send" data-i="fSubmit">Send request</button><span class="note" data-i="fNote">We use your details only to answer this request.</span></div>
+        <div class="done" id="done" hidden role="status" tabindex="-1" data-i="fDone">Thank you. Your request has reached the Dew Drops team; we will contact you soon.</div>
+        <div class="fail" id="fail" hidden role="alert" tabindex="-1" data-i="fFail">Sorry, your request did not send. Please try again in a minute.</div>
       </form>
     </div>
   </section>
@@ -362,11 +379,21 @@ footer a { text-decoration: none; }
     fE: "تواصل معنا", fT: "نحافظ على جمال الحديقة، موسمًا بعد موسم.",
     fLocL: "الموقع", fLocV: "جدة – حي الشاطئ", fForL: "نعتني بـ", fForV: "المساكن الخاصة والمقار المؤسسية والفنادق والمنتجعات",
     fName: "الاسم الكامل", fPhone: "رقم الجوال", fType: "نوع العقار", pt1: "مسكن خاص", pt2: "مقر مؤسسي أو تجاري", pt3: "فندق أو منتجع",
-    fService: "الخدمة", fNotes: "حدّثنا عن حديقتك (اختياري)", fSubmit: "أرسل الطلب", fNote: "معاينة: هذا النموذج لا يُرسل حاليًا.",
-    fDone: "شكرًا لك. في الموقع الفعلي يصل طلبك مباشرة إلى فريق ديو دروبس.",
+    fService: "الخدمة", fNotes: "حدّثنا عن حديقتك (اختياري)", fSubmit: "أرسل الطلب", fNote: "نستخدم بياناتك للرد على هذا الطلب فقط.",
+    fDone: "شكرًا لك. وصل طلبك إلى فريق ديو دروبس، وسنتواصل معك قريبًا.",
+    fEmail: "البريد الإلكتروني (اختياري)", fDistrict: "الحي (اختياري)", fContact: "كيف تفضّل أن نتواصل معك؟",
+    cb1: "مكالمة هاتفية", cb2: "واتساب", cb3: "البريد الإلكتروني",
+    fTelL: "الهاتف", fWaL: "واتساب", fMailL: "البريد الإلكتروني", fTbc: "سيُضاف لاحقًا",
+    fSending: "جارٍ الإرسال…", fFail: "عذرًا، لم يُرسل طلبك. حاول مرة أخرى بعد دقيقة.",
+    fBusy: "تصلنا طلبات كثيرة الآن. حاول مرة أخرى بعد قليل.",
+    fCheck: "تحقّق من بياناتك ثم أرسل الطلب مرة أخرى.",
+    fShortName: "اكتب اسمك الكامل.",
+    fBadPhone: "أدخل رقم جوال صحيحًا مثل \u206605X XXX XXXX\u2069، أو رقمًا دوليًا يبدأ بعلامة \u2066+\u2069.",
+    fBadName: "اكتب الاسم دون الرموز : أو % أو _ أو \\.",
+    fBadEmail: "أدخل بريدًا إلكترونيًا صحيحًا، أو اختر طريقة تواصل أخرى.",
     foot: "© ٢٠٢٦ ديو دروبس · جدة – حي الشاطئ"
   };
-  const EN = {};
+  const EN = { fSending: "Sending…", fBusy: "We are receiving many requests right now. Please try again a little later.", fCheck: "Please check your details and send the request again.", fShortName: "Please write your full name.", fBadPhone: "Enter a valid mobile number such as 05X XXX XXXX, or an international number starting with +.", fBadName: "Please write the name without the characters : % _ or \\.", fBadEmail: "Enter a valid email, or choose another way to contact you." };
   document.querySelectorAll("[data-i]").forEach(el => { if (!(el.dataset.i in EN)) EN[el.dataset.i] = el.hasAttribute("data-html") ? el.innerHTML : el.textContent; });
   const btn = document.getElementById("lang");
   function setLang(l) {
@@ -381,13 +408,64 @@ footer a { text-decoration: none; }
   let saved = null; try { saved = localStorage.getItem("dew-lang"); } catch (e) {}
   if (saved === "ar" || location.hash === "#ar") setLang("ar");
 
-  document.getElementById("form").addEventListener("submit", e => {
+  // The booking form posts to the Dew platform (step 5c). No key or secret here: the platform accepts this site by its
+  // origin. The platform answers {ok} and a status code only: 200 = received, 429 = too many, anything else = try again.
+  const ENDPOINT = "https://dew-demo.azoz.uk/api/intake/lead";
+  const form = document.getElementById("form"), send = document.getElementById("send");
+  const done = document.getElementById("done"), fail = document.getElementById("fail");
+  const latin = v => v.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x6F0));
+  const english = sel => { const o = document.getElementById(sel).selectedOptions[0]; return o ? EN[o.dataset.i] || o.textContent : ""; };
+  const showFail = key => { fail.dataset.i = key; fail.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; fail.hidden = false; };
+  // Each field shows its own message under it (the data-i key lets the language button translate it).
+  const fieldErr = (input, key) => {
+    const el = document.getElementById(input.id + "Err");
+    input.setAttribute("aria-invalid", String(!!key));
+    if (!key) { el.hidden = true; el.textContent = ""; delete el.dataset.i; return; }
+    el.dataset.i = key; el.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; el.hidden = false;
+  };
+  // Phone as people type it: Arabic digits, spaces, direction marks from a paste, 00966 / +966 (0) 5..., landlines,
+  // foreign numbers. Saudi numbers must have their full length (mobile 05X XXX XXXX, landline 01X XXX XXXX); other
+  // countries need a leading + (or 00). The platform takes any +?7-15 digits, so everything accepted here reaches it.
+  const cleanPhone = v => latin(v).replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\s\-().]/g, "").replace(/^00/, "+").replace(/^(\+?966)0/, "$1");
+  const phoneOk = v => /^(\+?966|0)?5\d{8}$/.test(v) || /^(\+?966|0)1\d{8}$/.test(v) || (/^\+\d{7,15}$/.test(v) && !v.startsWith("+966"));
+  // The same email rule as the platform (zod's z.email()); the browser's own check accepts "name@gmail".
+  const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+  let sending = false;
+  form.addEventListener("submit", async e => {
     e.preventDefault();
-    const n = document.getElementById("name"), p = document.getElementById("phone");
-    const okName = n.value.trim().length > 0, okPhone = /^(\+?966|0)?5\d{8}$/.test(p.value.replace(/\s/g, ""));
-    n.setAttribute("aria-invalid", String(!okName)); p.setAttribute("aria-invalid", String(!okPhone));
-    if (!okName) return n.focus(); if (!okPhone) return p.focus();
-    document.getElementById("done").hidden = false;
+    if (sending) return;
+    const n = document.getElementById("name"), p = document.getElementById("phone"), m = document.getElementById("email");
+    const by = document.getElementById("contactBy").value;
+    const phone = cleanPhone(p.value), email = m.value.trim(), name = n.value.trim();
+    // The platform refuses : % _ and \ in a name (its lead timeline finds a lead's lines by "<name>: ").
+    const nameKey = /[%_\\:]/.test(name) ? "fBadName" : name.length < 2 ? "fShortName" : null;
+    const phoneKey = phoneOk(phone) ? null : "fBadPhone";
+    const emailKey = email ? (EMAIL.test(email) ? null : "fBadEmail") : by === "email" ? "fBadEmail" : null;
+    fieldErr(n, nameKey); fieldErr(p, phoneKey); fieldErr(m, emailKey);
+    done.hidden = true; fail.hidden = true;
+    const first = nameKey ? n : phoneKey ? p : emailKey ? m : null;
+    if (first) { first.focus(); first.scrollIntoView({ block: "center" }); return; }
+    const notes = document.getElementById("notes").value.trim();
+    const body = {
+      name, phone, email: email || null, district: document.getElementById("district").value.trim() || null,
+      preferred_contact: by, unit: "landscape",
+      message: [`Property type: ${english("ptype")}`, `Service: ${english("service")}`, notes].filter(Boolean).join("\n"),
+      website: document.getElementById("hpf").value
+    };
+    const label = key => { send.dataset.i = key; send.textContent = (document.documentElement.lang === "ar" ? AR : EN)[key]; };
+    sending = true; send.disabled = true; label("fSending");
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
+    let failKey = null;
+    try {
+      const r = await fetch(ENDPOINT, { method: "POST", mode: "cors", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ac.signal });
+      if (r.status === 200) { form.reset(); done.hidden = false; }
+      else failKey = r.status === 429 ? "fBusy" : r.status === 400 ? "fCheck" : "fFail";
+    } catch (err) {
+      failKey = "fFail";
+    } finally {
+      clearTimeout(timer); sending = false; send.disabled = false; label("fSubmit");
+    }
+    if (failKey) { showFail(failKey); fail.focus(); } else done.focus();
   });
 
   resize(); update();
